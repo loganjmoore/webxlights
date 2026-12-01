@@ -3,7 +3,7 @@
 
 # Pinned to the major CI tests on (.github/workflows/ci.yml). Dependabot bumped this to 26
 # once; nothing tested it, so the pin is deliberate and Dependabot is told not to.
-FROM node:22.23.4-alpine AS web-build
+FROM node:22.23.5-alpine AS web-build
 # Refresh the trust store before any application HTTPS requests (eMudhra advisory).
 RUN apk add --no-cache --upgrade ca-certificates && update-ca-certificates
 WORKDIR /repo
