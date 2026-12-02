@@ -29,7 +29,7 @@ RUN composer dump-autoload --optimize --no-dev
 
 # 8.4 is the locked runtime (DECISIONS.md). Dependabot's bump to 8.5 broke the image build:
 # docker-php-ext-install opcache fails there, and it took production down until it was reverted.
-FROM php:8.4.27-fpm-alpine
+FROM php:8.4.28-fpm-alpine
 # Refresh the trust store before any application HTTPS requests (eMudhra advisory).
 RUN apk add --no-cache --upgrade ca-certificates && update-ca-certificates
 
