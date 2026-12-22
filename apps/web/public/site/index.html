@@ -68,5 +68,70 @@
 <a href="https://xlights.org">xLights desktop</a>
 <span class="fine">pixl is the hosted home of webXLights, an independent open source project. It is not affiliated with or endorsed by the xLights project; xLights is a trademark of its authors.</span>
 </div></footer>
+  <!-- Review the site's no-tracking promise before enabling. Set this brand's public OpenAI Ads pixel ID only. Blank disables measurement. -->
+  <script data-openai-pixel="">
+  (() => {
+    const pixelId = document.currentScript.dataset.openaiPixel.trim();
+    if (!pixelId || window.oaiq || location.protocol !== 'https:' || !['pixl.community', 'www.pixl.community'].includes(location.hostname)) return;
+    // A separate, page-only choice never carries over into the app.
+    const panel = document.createElement('div');
+    panel.style.cssText = 'padding:12px;text-align:center;font:14px/1.5 system-ui;color:#253045;background:#f6f7f9';
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.style.cssText = 'margin:4px;padding:8px 12px;color:#fff;background:#253045;border:0;border-radius:6px;cursor:pointer';
+    panel.append('OpenAI Ads can measure this visit and App Store clicks and may match you using cookies and contact information. ', toggle);
+    let enabled = false;
+    let initialized = false;
+    function eligible() {
+      try {
+        return location.pathname === '/' && !location.search && !location.hash &&
+          !navigator.globalPrivacyControl && !['1','yes'].includes(navigator.doNotTrack || navigator.msDoNotTrack || window.doNotTrack);
+      } catch { return false; }
+    }
+    function sync() {
+      panel.hidden = !eligible();
+      if (panel.hidden) enabled = false;
+      toggle.textContent = enabled ? 'Turn off ad measurement' : 'Allow for this page';
+      if (!enabled && initialized) {
+        try { window.oaiq('consent', false); } catch {}
+      }
+    }
+    toggle.addEventListener('click', () => {
+      if (enabled || !eligible()) { enabled = false; sync(); return; }
+      try {
+        if (!initialized) {
+          if (window.oaiq) return;
+          const q = function () { q.q.push(arguments); };
+          q.q = [];
+          window.oaiq = q;
+          q('consent', true);
+          q('init', { pixelId });
+          const sdk = document.createElement('script');
+          sdk.async = true;
+          sdk.referrerPolicy = 'origin';
+          sdk.src = 'https://bzrcdn.openai.com/sdk/oaiq.min.js';
+          document.head.append(sdk);
+          initialized = true;
+          q('measure', 'page_viewed', { type: 'contents', contents: [{ id: location.hostname, content_type: 'page' }] }, { opt_out: true });
+        } else window.oaiq('consent', true);
+        enabled = true;
+      } catch { enabled = false; }
+      sync();
+    });
+    document.addEventListener('click', event => {
+      try {
+        if (!enabled || !eligible() || event.defaultPrevented || event.button !== 0) return;
+        const link = event.target.closest('a[href]');
+        if (link && new URL(link.href).origin === 'https://apps.apple.com') {
+          window.oaiq('measure', 'custom', { type: 'custom' }, { custom_event_name: 'app_store_click', opt_out: true });
+        }
+      } catch {}
+    });
+    for (const name of ['storage', 'pageshow', 'popstate', 'hashchange', 'website:analytics-consent']) window.addEventListener(name, sync);
+    window.addEventListener('pagehide', () => { enabled = false; sync(); });
+    sync();
+    document.body.append(panel);
+  })();
+  </script>
 </body>
 </html>
